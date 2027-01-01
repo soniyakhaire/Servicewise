@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" fill="none">
+<defs><linearGradient id="wall" x2="1" y2="1"><stop stop-color="#fff8e8"/><stop offset="1" stop-color="#e7d9f4"/></linearGradient><linearGradient id="roof" x2="1" y2="1"><stop stop-color="#b590db"/><stop offset="1" stop-color="#5B2D8E"/></linearGradient><linearGradient id="box" x2="1" y2="1"><stop stop-color="#f2c14e"/><stop offset="1" stop-color="#c48e25"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#241B2F" flood-opacity=".22"/></filter></defs>
+<style>
+.home{animation:drop 1s ease-out backwards}
+.kit{animation:slide .8s .7s ease-out backwards,hop .7s 1.8s ease-in-out 4}
+.stars{animation:twinkle 1.2s 1s ease-in-out 4}
+.lit{opacity:.75;animation:light .8s 1.4s ease-in backwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-45px)}65%{opacity:1;transform:translateY(7px)}100%{transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes hop{0%,100%{transform:none}50%{transform:translateY(-14px)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes light{from{opacity:0}to{opacity:.75}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<circle cx="265" cy="190" r="151" fill="#d5b7ef" opacity=".13"/><circle cx="265" cy="190" r="126" stroke="#d5b7ef" stroke-opacity=".25" stroke-dasharray="5 8"/>
+<ellipse cx="268" cy="335" rx="190" ry="26" fill="#241B2F" opacity=".23"/>
+<g class="home"><g filter="url(#shadow)"><path d="M122 160 260 88 397 161 397 276 260 345 122 275Z" fill="url(#wall)"/><path d="M260 212 397 143 397 276 260 345Z" fill="#d7c0ef"/><path d="M105 163 260 80 414 162 398 181 260 108 120 181Z" fill="#48206f"/><path d="M105 157 260 72 414 156 397 169 260 96 121 170Z" fill="url(#roof)"/><path d="M260 72 317 103 317 75 346 91 346 119 414 156 397 169 260 96Z" fill="#7543a6"/>
+<path d="M151 204 201 230 201 280 151 254Z" fill="#5B2D8E"/><path d="M156 211 196 232 196 271 156 250Z" fill="#d7c0ef"/><path d="M176 221V261M156 230 196 251" stroke="#fff8e8" stroke-width="5"/><path d="M218 243 247 258 247 332 218 317Z" fill="#7543a6"/><circle cx="239" cy="294" r="3" fill="#F2C14E"/><path d="M290 227 330 207 330 250 290 270Z" fill="#5B2D8E"/><path d="M295 230 325 215 325 246 295 261Z" fill="#d7c0ef"/><path d="M310 223V253" stroke="#f5eafa" stroke-width="4"/>
+<path d="M342 181 364 170 364 203 342 214Z" fill="#8654b5"/><path class="lit" d="M156 211 196 232 196 271 156 250ZM295 230 325 215 325 246 295 261Z" fill="#F2C14E"/></g></g>
+<g class="kit"><g filter="url(#shadow)"><path d="M321 278 380 251 436 278 378 307Z" fill="#f8d985"/><path d="M321 278 378 307 378 350 321 320Z" fill="url(#box)"/><path d="M378 307 436 278 436 321 378 350Z" fill="#8654b5"/><path d="M345 268 345 253 370 241 392 251 392 264" stroke="#5B2D8E" stroke-width="9" stroke-linejoin="round"/><path d="M321 292 378 321 436 292" stroke="#7543a6" stroke-width="3"/><path d="M371 312 385 305 385 321 371 328Z" fill="#F2C14E"/></g></g>
+<g class="stars"><g fill="#F2C14E"><path d="M77 111 81 123 93 127 81 131 77 143 73 131 61 127 73 123Z"/><path d="M425 80 428 88 436 91 428 94 425 102 422 94 414 91 422 88Z"/><circle cx="94" cy="218" r="4"/><circle cx="444" cy="208" r="5"/></g></g>
+</svg>
