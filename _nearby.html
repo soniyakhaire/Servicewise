@@ -1,0 +1,4 @@
+{# Opens a real Google Maps search. No API key; nothing from Google is stored. #}
+{% set terms={'Plumbing':'plumber','Electrical':'electrician','Cleaning':'home cleaning service','Painting':'house painter','AC Repair':'AC repair','Carpentry':'carpenter','Washing Machine Repair':'washing machine repair','Refrigerator Repair':'refrigerator repair','Pest Control':'pest control service','Gardening':'gardener','Appliance Installation':'appliance installation service','Home Sanitization':'home sanitization service'} %}
+{% macro term(name) %}{{ terms.get(name, name) }}{% endmacro %}
+{% macro link(name, area='') %}<a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query={{ (terms.get(name, name) ~ ' near ' ~ (area or 'me'))|urlencode }}">📍 Find real providers {{ 'near ' ~ area if area else 'near me' }} ↗</a>{% endmacro %}

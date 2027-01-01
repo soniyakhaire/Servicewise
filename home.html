@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% from '_house.html' import house %}
+{% block head %}
+<script>
+/* Play the paint intro once per visit; skipped when reduced motion is on. */
+try {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('sw-intro')) {
+    document.documentElement.classList.add('play-intro');
+    sessionStorage.setItem('sw-intro', '1');
+  }
+} catch (e) {}
+</script>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">✦ YOUR LOCAL SERVICE COMPANION</div>
+    <div class="paint-stage">
+      <h1 class="paint-heading">Find the right help.<br><em>Feel confident.</em></h1>
+      <div class="pour" aria-hidden="true">
+        <svg class="bucket" viewBox="0 0 60 56">
+          <path d="M11 18Q30-8 49 18" fill="none" stroke="#241B2F" stroke-width="3"/>
+          <path d="M9 18h42l-5 34H14z" fill="#F2C14E" stroke="#241B2F" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="30" cy="18" rx="21" ry="6" fill="#5B2D8E" stroke="#241B2F" stroke-width="2"/>
+        </svg>
+        <span class="stream"></span>
+        <span class="front"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
+    <p>Discover local experts, compare prices and check whether a quote is fair.</p>
+    <div class="actions"><a class="btn primary" href="{{ url_for('fair_price') }}">Check a fair price →</a><a class="btn secondary" href="{{ url_for('assistant') }}">✦ Ask AI Assistant</a></div>
+  </div>
+  <div class="hero-art"><img src="{{ url_for('static',filename='scene.svg') }}" alt="Illustration of a home and service toolkit"></div>
+</section>
+
+<section class="banner" aria-roledescription="carousel" aria-label="From problem to fixed">
+  <div class="viewport">
+    <div class="track">
+      <div class="slide" role="group" aria-label="1 of 3">
+        {{ house('worried') }}
+        <div><h2>Uh-oh, something broke!</h2><p>A leak or a fault? Describe it and find the right service.</p><a href="{{ url_for('assistant') }}">Ask the assistant →</a></div>
+      </div>
+      <div class="slide" role="group" aria-label="2 of 3">
+        {{ house('thinking') }}
+        <div><h2>Is that quote fair?</h2><p>Check it against demo prices before you agree.</p><a href="{{ url_for('fair_price') }}">Check the price →</a></div>
+      </div>
+      <div class="slide" role="group" aria-label="3 of 3">
+        {{ house('happy') }}
+        <div><h2>All fixed!</h2><p>Pick a provider and get your home smiling again.</p><a href="{{ url_for('compare') }}">Compare providers →</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" class="pause">❚❚ Pause</button>
+    <div class="dots">{% for n in range(1,4) %}<button type="button" class="dot" aria-label="Show slide {{ n }}"></button>{% endfor %}</div>
+  </div>
+</section>
+
+<div class="stats">
+  <div><b>{{ services|length }}</b><span>Service categories</span></div>
+  <div><b>{{ count }}</b><span>Demo providers</span></div>
+  <div><b>₹</b><span>Demo price comparison</span></div>
+</div>
+
+<div class="sectionhead"><div><div class="eyebrow">EXPLORE THE DIRECTORY</div><h2>Browse services</h2></div><a href="{{ url_for('compare') }}">Compare all →</a></div>
+{% set iconmap={'Plumbing':0,'Electrical':1,'Cleaning':2,'Painting':3,'AC Repair':4,'Carpentry':5,'Washing Machine Repair':6,'Refrigerator Repair':7,'Pest Control':8,'Gardening':9,'Appliance Installation':10,'Home Sanitization':11} %}
+<div class="service-grid">
+  {% for s in services %}
+  <a class="tile service-card" href="{{ url_for('compare',service=s.id) }}" style="--i:{{ loop.index0 }}">
+    <span class="tileicon" aria-hidden="true"><svg><use href="{{ url_for('static',filename='service-icons.svg') }}#i{{ iconmap.get(s.name,2) }}"/></svg></span>
+    <h3>{{ s.name }}</h3><p>{{ s.description }}</p>
+    <div class="card-bottom"><span>{{ s.estimated_price|inr }} · demo base</span><strong aria-hidden="true">→</strong></div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="sectionhead"><div><div class="eyebrow">CURATED PICKS</div><h2>Top-rated demo providers</h2></div></div>
+<div class="tiles">
+  {% for p in featured %}
+  <article class="tile provider-card">
+    <div class="recommend">★ {{ p.rating }} demo rating</div>
+    <h3>{{ p.provider_name }}</h3><p>{{ p.service_name }} · {{ p.location }}</p>
+    <div class="card-bottom"><span>{{ p.price|inr }} demo</span><a href="{{ url_for('compare',service=p.service_id) }}">View →</a></div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

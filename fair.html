@@ -1,0 +1,128 @@
+{% extends 'base.html' %}{% block title %}Fair Price Checker{% endblock %}
+{% import '_nearby.html' as nearby %}
+{% block content %}
+<section class="intro"><div class="eyebrow">QUOTE INTELLIGENCE</div><h1>Fair Price Checker</h1><p>Check a quoted price against the median of demo providers for your problem.</p></section>
+
+<section class="panel">
+  <form method="post" action="{{ url_for('fair_price') }}#result" class="fields">
+    <label>Describe the problem (English, Hindi or Marathi)<textarea name="problem" rows="3" maxlength="500" required placeholder="My kitchen tap is leaking">{{ problem }}</textarea></label>
+    <div class="form-row">
+      <label>Area<select name="area" required><option value="">Choose area</option>{% for a in areas %}<option {% if a==area %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+      <label>Quoted price (₹)<input type="number" name="quote" min="0.01" step="0.01" placeholder="e.g. 800" required value="{{ quote }}"></label>
+    </div>
+    <button class="primary">Check fair price →</button>
+  </form>
+  <p class="muted">Uses local TF-IDF matching. All benchmark prices are demo data.</p>
+</section>
+
+{% if result %}
+<section class="panel result-panel" id="result" aria-live="polite">
+  <div class="eyebrow">DEMO QUOTE RESULT · {{ result.service.name }}</div>
+  <h2 class="verdict {{ result.level }}">{{ result.status }}</h2>
+  <div class="gauge" role="img" aria-label="Meter reading: {{ result.status }}">
+    <svg viewBox="0 0 200 118">
+      <path class="arc gold" d="M20 100A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="55 100"/>
+      <path class="arc orange" d="M20 100A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="0 55 20 100"/>
+      <path class="arc red" d="M20 100A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="0 75 25 100"/>
+      <g class="needle" style="--angle:{{ '%.1f'|format(result.needle * 1.8 - 90) }}deg"><path d="M97 100 100 30l3 70z"/></g>
+      <circle cx="100" cy="100" r="8" fill="#241B2F"/>
+    </svg>
+  </div>
+  <ul class="legend">
+    <li class="gold {{ 'active' if result.level=='fair' }}"><b>Fair</b>up to 10% above</li>
+    <li class="orange {{ 'active' if result.level=='slight' }}"><b>Slightly high</b>over 10% to 30%</li>
+    <li class="red {{ 'active' if result.level=='high' }}"><b>Too high</b>over 30%</li>
+  </ul>
+  <div class="stats">
+    <div><b>{{ result.amount|inr }}</b><span>Your quote</span></div>
+    <div><b>{{ result.median|inr }}</b><span>Median of {{ result.count }} demo prices</span></div>
+    <div><b>{{ '%+.1f'|format(result.diff) }}%</b><span>Difference</span></div>
+  </div>
+  {% if result.low %}<div class="notice warn"><b>Unusually low:</b> more than 30% below the median. Ask the provider to confirm what is included before accepting.</div>{% endif %}
+  <p class="muted">Not the right service? Name the appliance or job in your description and check again.</p>
+
+  <h3>Questions to ask the provider</h3>
+  <ul>{% for q in result.questions %}<li>{{ q }}</li>{% endfor %}</ul>
+
+  <h3>{{ result.service.name }} prices by area (demo)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Area</th><th>Demo price</th></tr>
+    {% for a in areas %}<tr {% if a==area %}class="chosen"{% endif %}><td>{{ a }}{% if a==area %} (yours){% endif %}</td><td>{{ area_prices[result.service.id][a]|inr if area_prices[result.service.id][a] is not none else 'No demo provider' }}</td></tr>{% endfor %}
+  </table></div>
+
+  <h3>Typical breakdown of {{ result.median|inr }} (demo)</h3>
+  <div class="stats">
+    <div><b>{{ result.breakdown.visit|inr }}</b><span>Visit</span></div>
+    <div><b>{{ result.breakdown.labour|inr }}</b><span>Labour</span></div>
+    <div><b>{{ result.breakdown.parts|inr }}</b><span>Parts</span></div>
+  </div>
+  <p class="muted">An illustrative 20% / 50% / 30% split, not real cost data.</p>
+
+  {% if result.tips %}
+  <h3>Fix it or call?</h3>
+  <p><b>Safe to try:</b> {{ result.tips[0] }}</p>
+  <p><b>Call a professional:</b> {{ result.tips[1] }}</p>
+  {% endif %}
+  <a class="btn secondary" href="{{ url_for('compare',service=result.service.id) }}">Compare demo providers →</a>
+  {{ nearby.link(result.service.name, area) }}
+</section>
+{% endif %}
+
+<section class="panel" id="parts">
+  <h2>Parts Check</h2>
+  <p>Compare the price quoted for a part with the MRP printed on its pack.</p>
+  <form class="fields" id="parts-form">
+    <div class="form-row">
+      <label>Quoted price for the part (₹)<input id="part-quote" type="number" min="0.01" step="0.01" required placeholder="e.g. 800"></label>
+      <label>Printed MRP (₹)<input id="part-mrp" type="number" min="0.01" step="0.01" required placeholder="e.g. 750"></label>
+    </div>
+    <button>Check part price</button>
+    <div id="parts-result" role="status"></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Estimate breakdown</h2>
+  <p>Illustrative split of a service's demo base price (not a quote).</p>
+  <form class="fields" id="breakdown">
+    <label>Service<select id="break-service">{% for s in services %}<option data-base="{{ s.estimated_price }}">{{ s.name }}</option>{% endfor %}</select></label>
+    <output id="break-output"></output>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Area-wise prices (demo)</h2>
+  <details><summary>Show all services</summary>
+    <div class="table-wrap"><table>
+      <tr><th>Service</th>{% for a in areas %}<th>{{ a.split(',')[0] }}</th>{% endfor %}</tr>
+      {% for s in services %}<tr><td>{{ s.name }}</td>{% for a in areas %}<td>{{ area_prices[s.id][a]|inr if area_prices[s.id][a] is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}
+    </table></div>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>Fix it or call?</h2>
+  <div class="notice warn">{{ emergency }}</div>
+  {% for s in services if s.name in tips %}
+  <details class="tip"><summary>{{ s.name }}</summary>
+    <p><b>Safe to try:</b> {{ tips[s.name][0] }}</p>
+    <p><b>Call a professional:</b> {{ tips[s.name][1] }}</p>
+  </details>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Submit the price actually paid</h2>
+  {% if user %}
+  <form class="fields" method="post" action="{{ url_for('paid_price') }}">
+    <div class="form-row">
+      <label>Service<select name="service_id">{% for s in services %}<option value="{{ s.id }}" {% if result and s.id==result.service.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+      <label>Area<select name="area">{% for a in areas %}<option {% if a==area %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+      <label>Paid (₹)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 800"></label>
+    </div>
+    <button>Save demo submission</button>
+  </form>
+  {% else %}<p><a href="{{ url_for('login') }}">Log in to submit</a></p>{% endif %}
+  <p class="muted">Submissions are stored separately and do not change the demo benchmarks.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}{% import '_nearby.html' as nearby %}{% block title %}Compare{% endblock %}
+{% block content %}
+<section class="intro"><div class="eyebrow">SMART COMPARISON</div><h1>Find your best match</h1><p>Filter providers, estimate a job and compare two options side by side.</p></section>
+<section class="panel filters">
+  <label>Service<select id="service">{% for s in services %}<option value="{{ s.id }}" {% if request.args.get('service') == s.id|string %}selected{% endif %} data-base="{{ s.estimated_price }}" data-term="{{ nearby.term(s.name) }}">{{ s.name }}</option>{% endfor %}</select></label>
+  <label>Maximum budget (₹)<input id="budget" type="number" min="0" placeholder="e.g. 800"></label>
+  <label>Job size<select id="size"><option value="1">Standard</option><option value="1.5">Medium</option><option value="2">Large</option></select></label>
+  <div class="estimate"><span>Estimated cost (demo)</span><output id="estimate"></output></div>
+</section>
+<p class="muted">Estimate = demo base price × job size. Illustrative only; actual quotes may vary.</p>
+<section class="panel fields">
+  <h2>Real providers near you</h2>
+  <p>Opens Google Maps with real businesses for the service chosen above, with their ratings and contact details where listed.</p>
+  <label>Your area (leave blank to search near you)<input id="near-area" maxlength="80" placeholder="e.g. Katraj, Pune"></label>
+  <a id="near-link" class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps">📍 Find real providers ↗</a>
+  <p class="muted">These results come from Google, not ServiceWise. We have not checked them.</p>
+</section>
+<div class="sectionhead"><h2>Demo providers</h2><span id="count" aria-live="polite"></span></div>
+<div id="cards" class="tiles">
+  {% for p in providers %}
+  <article class="tile provider provider-card" data-service="{{ p.service_id }}" data-price="{{ p.price }}" data-rating="{{ p.rating }}" data-name="{{ p.provider_name }}" data-location="{{ p.location }}" data-id="{{ p.id }}" data-phone="00000 {{ '%05d'|format(p.id) }}" data-email="provider{{ p.id }}@example.com">
+    <div class="badge-slot"></div>
+    <div class="eyebrow">{{ p.service_name }}</div>
+    <h3>{{ p.provider_name }}</h3>
+    <p>📍 {{ p.location }}</p>
+    <p>★ {{ p.rating }} · demo rating</p>
+    <div class="price">{{ p.price|inr }} <small>demo price</small></div>
+    <label class="check"><input type="checkbox" class="pick"> Compare</label>
+    <button type="button" class="contact">Contact provider</button>
+    <details><summary>Reviews and ratings</summary>
+      {% if user %}
+      <form method="post" action="{{ url_for('review') }}" class="fields">
+        <input type="hidden" name="provider_id" value="{{ p.id }}">
+        <label>Rating<select name="rating">{% for n in range(5,0,-1) %}<option>{{ n }}</option>{% endfor %}</select></label>
+        <label>Comment<input name="comment" required maxlength="500"></label>
+        <button>Save review</button>
+      </form>
+      {% else %}<p><a href="{{ url_for('login') }}">Log in to review</a></p>{% endif %}
+      {% if p.review_count %}
+      <p>Demo community rating: {{ '%.1f'|format(p.review_avg) }}/5 ({{ p.review_count }})</p>
+      <div class="review-list">{% for r in reviews if r.provider_id == p.id %}<p><b>{{ r.name }} · ★ {{ r.rating }}</b><br>{{ r.comment }}</p>{% endfor %}</div>
+      {% endif %}
+    </details>
+  </article>
+  {% endfor %}
+</div>
+<section class="panel" id="comparison"><h2>Side-by-side comparison</h2><div id="result" aria-live="polite">Select two providers above.</div></section>
+<dialog id="contact-box" aria-labelledby="contact-name">
+  <h2 id="contact-name"></h2>
+  <p id="contact-area" class="muted"></p>
+  <p>📞 <b id="contact-phone"></b><br>✉️ <b id="contact-email"></b></p>
+  <div class="notice">Demo contact details. They will not reach a real business.</div>
+  {% if user %}
+  <form method="post" action="{{ url_for('enquiry') }}" class="fields">
+    <input type="hidden" name="provider_id" id="contact-id">
+    <label>Your message<textarea name="message" rows="3" maxlength="500" required placeholder="My kitchen tap is leaking. When can you visit?"></textarea></label>
+    <button>Save demo enquiry</button>
+  </form>
+  {% else %}<p><a href="{{ url_for('login') }}">Log in to send an enquiry</a></p>{% endif %}
+  <form method="dialog"><button class="secondary">Close</button></form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='compare.js') }}"></script>{% endblock %}

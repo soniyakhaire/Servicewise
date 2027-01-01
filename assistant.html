@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% block title %}AI Assistant{% endblock %}
+{% import '_nearby.html' as nearby %}
+{% block content %}
+<section class="intro"><div class="eyebrow">SMART SERVICE MATCHING</div><h1>AI Service Assistant</h1><p>Describe your problem in English, Hindi or Marathi. Common local words are supported.</p></section>
+<section class="panel">
+  <form method="post" class="fields search-form">
+    <label>Describe your problem<textarea id="problem" name="problem" required maxlength="500" rows="4" placeholder="My kitchen tap is leaking">{{ problem }}</textarea></label>
+    <div class="examples"><span>Try an example:</span>
+      {% for ex in ['My kitchen tap is leaking','AC is not cooling','घर की सफाई चाहिए','नळाला गळती आहे'] %}
+      <button type="button" class="chip" data-example="{{ ex }}">{{ ex }}</button>
+      {% endfor %}
+    </div>
+    <label>Maximum budget (₹, optional)<input name="budget" type="number" min="0" step="0.01" value="{{ budget }}" placeholder="e.g. 800"></label>
+    <button class="primary">Find matching services</button>
+    <div class="magnifier" role="status" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+      <span>Searching…</span>
+    </div>
+  </form>
+</section>
+{% if searched %}
+<section class="panel" aria-live="polite">
+  <div class="eyebrow">MATCH RESULT</div>
+  {% if result %}
+  <h2>{{ result.service.name }}</h2>
+  <p>{{ result.service.description }} · {{ result.service.estimated_price|inr }} demo base</p>
+  <div class="tiles">
+    {% for p in result.providers %}
+    <article class="tile provider-card"><h3>{{ p.provider_name }}</h3><p>{{ p.location }}</p><div class="card-bottom"><span>{{ p.price|inr }} demo</span><span>★ {{ p.rating }} demo rating</span></div></article>
+    {% else %}<p>No demo providers within budget.</p>{% endfor %}
+  </div>
+  <p><a class="btn primary" href="{{ url_for('compare',service=result.service.id) }}">Compare demo providers →</a> {{ nearby.link(result.service.name) }}</p>
+  {% else %}<p>No clear match. Try naming the service or appliance.</p>{% endif %}
+</section>
+{% endif %}
+<p class="muted">Local TF-IDF text similarity with a small Hindi/Marathi vocabulary bridge. Not a generative chatbot. All prices and ratings are demo data.</p>
+{% endblock %}

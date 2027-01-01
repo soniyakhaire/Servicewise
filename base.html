@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#5B2D8E">
+  <title>ServiceWise · {% block title %}Local services{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  {% block head %}{% endblock %}
+  <script defer src="{{ url_for('static',filename='ui.js') }}"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('home') }}"><span class="logo">S<span>✦</span></span>ServiceWise</a>
+  <nav aria-label="Main navigation">
+    {% for endpoint,label in [('home','Home'),('compare','Compare'),('assistant','AI Assistant'),('fair_price','Fair Price Checker')] %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="userbox">
+    {% if user %}
+    <details class="account">
+      <summary>{{ user.name.split()[0] }} <span aria-hidden="true">▾</span></summary>
+      <form action="{{ url_for('logout') }}" method="post"><button>Log out</button></form>
+    </details>
+    {% else %}
+    <a class="login-link" href="{{ url_for('login') }}" {% if request.endpoint=='login' %}aria-current="page"{% endif %}>Log in</a>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% for msg in get_flashed_messages() %}<div class="notice" role="status">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer><b>ServiceWise</b> · College project · All prices, providers and ratings are demo data, not live quotes.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
